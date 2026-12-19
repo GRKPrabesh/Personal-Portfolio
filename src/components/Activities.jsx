@@ -1,48 +1,39 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { activities } from "../data/constants";
+import { EASE, useMotionFlags, useRevealVariants } from "../motion";
+import Tilt from "./Tilt";
 
-import trainingImg    from "../assets/training.png";
+import trainingImg from "../assets/training.png";
 import leoDistrictImg from "../assets/Leo Club District Council Meeting Dhulikhel.jpg";
-import leoDentalImg   from "../assets/Leo Club Free Dental Camp by Dreamers.jpg";
+import leoDentalImg from "../assets/Leo Club Free Dental Camp by Dreamers.jpg";
 import aceSpectrumImg from "../assets/Ace Spectrum 2024.jpeg";
 
 const imageMap = {
-  training:    trainingImg,
+  training: trainingImg,
   leoDistrict: leoDistrictImg,
-  leoDental:   leoDentalImg,
+  leoDental: leoDentalImg,
   aceSpectrum: aceSpectrumImg,
 };
 
-function ActivityCard({ item, index }) {
+function ActivityCard({ item }) {
   const [expanded, setExpanded] = useState(false);
+  const { reduced } = useMotionFlags();
   const img = imageMap[item.imageKey];
 
   return (
-    <motion.div
-      className="activity-card"
-      initial={{ opacity: 0, y: 36 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.55, delay: index * 0.12 }}
-      whileHover={{ y: -6, boxShadow: `0 24px 60px ${item.tagColor}22` }}
-    >
-      {/* Image */}
+    <Tilt className="activity-card" max={4} lift={12}>
       <div className="activity-img-wrap">
         <img src={img} alt={item.title} className="activity-img" />
         <div className="activity-img-overlay" />
-        {/* Tag badge */}
-        <span className="activity-tag" style={{ background: `${item.tagColor}22`, border: `1px solid ${item.tagColor}55`, color: item.tagColor }}>
-          {item.tag}
-        </span>
+        <span className="activity-tag">{item.tag}</span>
       </div>
 
-      {/* Body */}
       <div className="activity-body">
         <div className="activity-date">{item.date}</div>
         <h3 className="activity-title">{item.title}</h3>
 
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="wait">
           {expanded ? (
             <motion.p
               className="activity-desc"
@@ -50,7 +41,7 @@ function ActivityCard({ item, index }) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: reduced ? 0.01 : 0.35, ease: EASE }}
             >
               {item.description}
             </motion.p>
@@ -61,55 +52,47 @@ function ActivityCard({ item, index }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: reduced ? 0.01 : 0.2, ease: EASE }}
             >
               {item.description}
             </motion.p>
           )}
         </AnimatePresence>
 
-        <button
-          className="activity-toggle"
-          style={{ color: item.tagColor }}
-          onClick={() => setExpanded(e => !e)}
-        >
-          {expanded ? "Show less ↑" : "Read more ↓"}
+        <button type="button" className="activity-toggle" onClick={() => setExpanded((open) => !open)}>
+          {expanded ? "Show less" : "Read more"}
         </button>
       </div>
-    </motion.div>
+    </Tilt>
   );
 }
 
 export default function Activities() {
-  return (
-    <section id="activities" className="section section--alt">
-      <div
-        className="section-bg-orb"
-        style={{ top: "20%", right: "-8%", background: "radial-gradient(circle, rgba(124,58,237,0.07) 0%, transparent 70%)" }}
-      />
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const { item, stagger } = useRevealVariants();
+  const show = inView ? "show" : "hidden";
 
+  return (
+    <section id="activities" className="section section--alt" ref={ref}>
       <div className="container">
-        <motion.div
-          className="section-header"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
-        >
-          <span className="section-badge">Beyond the screen</span>
-          <h2 className="section-title">
+        <motion.div className="section-header depth-stage" variants={stagger} initial="hidden" animate={show}>
+          <motion.span className="section-badge" variants={item}>Beyond the screen</motion.span>
+          <motion.h2 className="section-title" variants={item}>
             Activities &amp; <span className="gradient-text">Engagements</span>
-          </h2>
-          <p className="section-sub">
+          </motion.h2>
+          <motion.p className="section-sub" variants={item}>
             Community involvement, leadership, and knowledge-sharing initiatives I have been part of.
-          </p>
+          </motion.p>
         </motion.div>
 
-        <div className="activities-grid">
-          {activities.map((item, i) => (
-            <ActivityCard key={item.title} item={item} index={i} />
+        <motion.div className="activities-grid depth-stage" variants={stagger} initial="hidden" animate={show}>
+          {activities.map((activity) => (
+            <motion.div key={activity.title} className="tilt-slot" variants={item}>
+              <ActivityCard item={activity} />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

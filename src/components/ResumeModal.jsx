@@ -41,7 +41,6 @@ export default function ResumeModal({ open, onClose }) {
             {/* Header */}
             <div className="resume-modal-header">
               <div className="resume-modal-title">
-                <span className="resume-modal-icon">📄</span>
                 <div>
                   <p className="resume-modal-name">Prabesh Kattel</p>
                   <p className="resume-modal-sub">Resume / CV</p>

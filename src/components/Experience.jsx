@@ -1,60 +1,111 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView, useScroll, useSpring } from "framer-motion";
 import { experiences } from "../data/constants";
+import { EASE, useRevealVariants } from "../motion";
+import Tilt from "./Tilt";
 
-function TimelineItem({ item, index, isLast }) {
+const orgLogos = [
+  { test: /khaalisisi/i, src: "/logos/khaalisisi.png" },
+  { test: /national school of sciences/i, src: "/logos/nss.png" },
+  { test: /patan college/i, src: "/logos/pcps.png" },
+];
+
+function logoFor(organization) {
+  return orgLogos.find((entry) => entry.test.test(organization))?.src ?? null;
+}
+
+const dotVariants = {
+  hidden: { opacity: 0, scale: 0.86 },
+  show: { opacity: 1, scale: 1, transition: { duration: 0.45, ease: EASE } },
+};
+
+const lineVariants = {
+  hidden: { scaleY: 0 },
+  show: { scaleY: 1, transition: { duration: 0.6, ease: EASE } },
+};
+
+function TimelineItem({ item, isLast }) {
   const isWork = item.type === "work";
   return (
-    <motion.div className="timeline-item"
-      initial={{ opacity: 0, x: -24 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}>
-      {/* Dot + line */}
+    <div className="timeline-item">
       <div className="timeline-track">
-        <div className={`timeline-dot${isWork ? " timeline-dot--work" : " timeline-dot--edu"}`}>
-          {isWork ? "💼" : "🎓"}
-        </div>
-        {!isLast && <div className="timeline-line" />}
+        <motion.div
+          className={`timeline-dot${isWork ? " timeline-dot--work" : " timeline-dot--edu"}`}
+          variants={dotVariants}
+        >
+          <img
+            className="timeline-logo"
+            src={logoFor(item.organization)}
+            alt=""
+          />
+        </motion.div>
+        {!isLast && (
+          <motion.div className="timeline-line" variants={lineVariants} style={{ transformOrigin: "top center" }} />
+        )}
       </div>
 
-      {/* Card */}
       <div className="timeline-body" style={{ paddingBottom: isLast ? 0 : 28 }}>
-        <motion.div className="timeline-card" whileHover={{ x: 5, background: "rgba(124,58,237,0.07)" }}>
-          <div className="timeline-card-header">
-            <div>
-              <h3 className="timeline-title">{item.title}</h3>
-              <p className="timeline-org">{item.organization}</p>
+        <div className="tilt-slot">
+          <Tilt className="timeline-card" max={3.5} lift={8}>
+            <div className="timeline-card-header">
+              <div>
+                <h3 className="timeline-title">{item.title}</h3>
+                <p className="timeline-org">{item.organization}</p>
+              </div>
+              <div className="timeline-meta">
+                <span className="timeline-period">{item.period}</span>
+                <p className="timeline-location">{item.location}</p>
+              </div>
             </div>
-            <div className="timeline-meta">
-              <span className="timeline-period">{item.period}</span>
-              <p className="timeline-location">{item.location}</p>
-            </div>
-          </div>
-          <p className="timeline-desc">{item.description}</p>
-        </motion.div>
+            <p className="timeline-desc">{item.description}</p>
+          </Tilt>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export default function Experience() {
-  return (
-    <section id="experience" className="section section--alt">
-      <div className="section-bg-orb" style={{ top: "10%", right: "-5%", background: "radial-gradient(circle, rgba(124,58,237,0.07) 0%, transparent 70%)" }} />
+  const ref = useRef(null);
+  const timelineRef = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const { item, stagger } = useRevealVariants();
+  const show = inView ? "show" : "hidden";
 
+  // The rail fills in step with scrolling through the timeline.
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 80%", "end 60%"],
+  });
+  const railFill = useSpring(scrollYProgress, { stiffness: 110, damping: 26, mass: 0.4, restDelta: 0.001 });
+
+  return (
+    <section id="experience" className="section section--alt" ref={ref}>
       <div className="container container--narrow">
-        <motion.div className="section-header"
-          initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.55 }}>
-          <span className="section-badge">My journey</span>
-          <h2 className="section-title">Experience &amp; <span className="gradient-text">Education</span></h2>
+        <motion.div className="section-header depth-stage" variants={stagger} initial="hidden" animate={show}>
+          <motion.span className="section-badge" variants={item}>My journey</motion.span>
+          <motion.h2 className="section-title" variants={item}>
+            Experience &amp; <span className="gradient-text">Education</span>
+          </motion.h2>
         </motion.div>
 
-        <div>
-          {experiences.map((item, i) => (
-            <TimelineItem key={`${item.title}-${i}`} item={item} index={i} isLast={i === experiences.length - 1} />
+        <motion.div
+          className="depth-stage timeline-wrap"
+          ref={timelineRef}
+          variants={stagger}
+          initial="hidden"
+          animate={show}
+        >
+          <div className="timeline-rail" aria-hidden="true">
+            <motion.div className="timeline-rail-fill" style={{ scaleY: railFill }} />
+          </div>
+
+          {experiences.map((entry, index) => (
+            <motion.div key={`${entry.title}-${index}`} variants={item} style={{ transformStyle: "preserve-3d" }}>
+              <TimelineItem item={entry} isLast={index === experiences.length - 1} />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

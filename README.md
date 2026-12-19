@@ -1,16 +1,32 @@
-# React + Vite
+# Prabesh Kattel · Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal portfolio built with React, Vite and Framer Motion.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Animated hero with a typewriter title, word-by-word reveal, parallax photo and animated counters
+- Scroll progress bar, cursor glow and magnetic buttons on desktop
+- Infinite skills ticker, 3D tilt cards and card sheen on hover
+- Experience timeline whose rail fills as you scroll
+- In-page resume viewer with a download option
+- Contact form with inline success and error messages
+- Respects the visitor's reduced-motion setting
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev      # local development server
+npm run build    # production build into dist/
+npm run preview  # preview the production build
+```
 
-## Expanding the ESLint configuration
+## Editing content
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+All text, projects, experience, certifications and activities live in `src/data/constants.js`.
+Images are in `src/assets/`, logos in `public/logos/`, and the resume PDF is `public/Resume.pdf`.
+
+## Contact form
+
+The form posts to `/api/contact`, a Vercel serverless function (`api/contact.js`) that sends mail through [Resend](https://resend.com).
+Set `RESEND_API_KEY` in your environment. Because the endpoint is a serverless function, test it with `vercel dev`; plain `npm run dev` serves only the frontend.

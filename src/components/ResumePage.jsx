@@ -17,7 +17,6 @@ export default function ResumePage({ onBack }) {
           </button>
 
           <div className="resume-page-title">
-            <span style={{ fontSize: 20 }}>📄</span>
             <div>
               <p className="resume-modal-name">Prabesh Kattel</p>
               <p className="resume-modal-sub">Resume / CV</p>
